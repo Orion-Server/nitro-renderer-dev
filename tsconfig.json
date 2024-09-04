@@ -16,20 +16,14 @@
     "allowJs": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "target": "ES6",
+    "strict": false,
+    "strictNullChecks": false,
+    "target": "ES2022",
     "lib": [
       "DOM",
       "DOM.Iterable",
       "ESNext"
     ],
-    "module": "ES6",
-    "paths": {
-      "mini-signals": [
-        "node_modules/mini-signals/index.js"
-      ]
-    },
-  },
-  "include": [
-    "src"
-  ]
+    "module": "ES2022"
+  }
 }
