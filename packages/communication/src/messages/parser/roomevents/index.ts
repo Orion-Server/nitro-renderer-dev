@@ -4,6 +4,7 @@ export * from './TriggerDefinition';
 export * from './WiredActionDefinition';
 export * from './WiredFurniActionParser';
 export * from './WiredFurniConditionParser';
+export * from './WiredFurniSelectorParser';
 export * from './WiredFurniTriggerParser';
 export * from './WiredOpenParser';
 export * from './WiredRewardResultMessageParser';
