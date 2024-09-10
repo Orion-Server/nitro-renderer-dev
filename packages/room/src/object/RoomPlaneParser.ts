@@ -964,7 +964,6 @@ export class RoomPlaneParser
         {
             this._floorHoles.set(k, new RoomFloorHole(_arg_2, _arg_3, _arg_4, _arg_5));
         }
-
     }
 
     public removeFloorHole(k: number): void

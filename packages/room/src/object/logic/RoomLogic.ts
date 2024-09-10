@@ -3,7 +3,7 @@ import { GetConfiguration } from '@nitrots/configuration';
 import { RoomObjectEvent, RoomObjectMouseEvent, RoomObjectTileMouseEvent, RoomObjectWallMouseEvent, RoomSpriteMouseEvent } from '@nitrots/events';
 import { ColorConverter, Vector3d } from '@nitrots/utils';
 import { Point } from 'pixi.js';
-import { ObjectRoomColorUpdateMessage, ObjectRoomFloorHoleUpdateMessage, ObjectRoomMapUpdateMessage, ObjectRoomMaskUpdateMessage, ObjectRoomPlanePropertyUpdateMessage, ObjectRoomPlaneVisibilityUpdateMessage, ObjectRoomUpdateMessage, RoomObjectUpdateMessage } from '../../messages';
+import { ObjectRoomColorUpdateMessage, ObjectRoomFloorHideAreaUpdateMessage, ObjectRoomFloorHoleUpdateMessage, ObjectRoomMapUpdateMessage, ObjectRoomMaskUpdateMessage, ObjectRoomPlanePropertyUpdateMessage, ObjectRoomPlaneVisibilityUpdateMessage, ObjectRoomUpdateMessage, RoomObjectUpdateMessage } from '../../messages';
 import { RoomMapData } from '../RoomMapData';
 import { RoomPlaneBitmapMaskData } from '../RoomPlaneBitmapMaskData';
 import { RoomPlaneBitmapMaskParser } from '../RoomPlaneBitmapMaskParser';
@@ -204,6 +204,13 @@ export class RoomLogic extends RoomObjectLogicBase
             return;
         }
 
+        if(message instanceof ObjectRoomFloorHideAreaUpdateMessage)
+        {
+            this.onObjectRoomFloorHideAreaUpdateMessage(message, model);
+
+            return;
+        }
+
         if(message instanceof ObjectRoomColorUpdateMessage)
         {
             this.onObjectRoomColorUpdateMessage(message, model);
@@ -295,6 +302,23 @@ export class RoomLogic extends RoomObjectLogicBase
         {
             case ObjectRoomFloorHoleUpdateMessage.ADD:
                 this._planeParser.addFloorHole(message.id, message.x, message.y, message.width, message.height);
+                this._needsMapUpdate = true;
+                return;
+            case ObjectRoomFloorHoleUpdateMessage.REMOVE:
+                this._planeParser.removeFloorHole(message.id);
+                this._needsMapUpdate = true;
+                return;
+        }
+
+        this._lastHoleUpdate = this.time;
+    }
+
+    private onObjectRoomFloorHideAreaUpdateMessage(message: ObjectRoomFloorHideAreaUpdateMessage, model: IRoomObjectModel): void
+    {
+        switch(message.type)
+        {
+            case ObjectRoomFloorHideAreaUpdateMessage.HIDE:
+                this._planeParser.addFloorHole(message.id, message.x, message.y, message.width, message.height, message.invert);
                 this._needsMapUpdate = true;
                 return;
             case ObjectRoomFloorHoleUpdateMessage.REMOVE:

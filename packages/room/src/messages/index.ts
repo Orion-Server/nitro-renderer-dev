@@ -28,6 +28,7 @@ export * from './ObjectItemDataUpdateMessage';
 export * from './ObjectModelDataUpdateMessage';
 export * from './ObjectMoveUpdateMessage';
 export * from './ObjectRoomColorUpdateMessage';
+export * from './ObjectRoomFloorHideAreaUpdateMessage';
 export * from './ObjectRoomFloorHoleUpdateMessage';
 export * from './ObjectRoomMapUpdateMessage';
 export * from './ObjectRoomMaskUpdateMessage';

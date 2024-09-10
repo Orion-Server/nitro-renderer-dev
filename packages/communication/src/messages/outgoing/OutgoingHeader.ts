@@ -2,6 +2,8 @@ export class OutgoingHeader
 {
     // These packets do not belong to this revision, so these are custom packet ids
     public static CLICK_FURNI = 6002;
+    public static AREA_HIDE_UPDATE = 6003;
+    public static TOGGLE_AREA_HIDE = 6004;
 
     public static ACHIEVEMENT_LIST = 219;
     public static AUTHENTICATION = -1;

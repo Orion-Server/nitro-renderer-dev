@@ -7,7 +7,7 @@ export interface IRoomAreaSelectionManager
     handleTileMouseEvent(event: INitroEvent): void;
     finishSelecting(): boolean;
     selectingStarted(): boolean;
-    activate(callback: (rootX: number, rootY: number, width: number, height: number) => void, highlightType: string): boolean;
+    activate(callback: (rootX: number, rootY: number, width: number, height: number) => void): boolean;
     deactivate(): void;
     setHighlight(rootX: number, rootY: number, width: number, height: number): void;
     readonly areaSelectionState: number;

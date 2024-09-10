@@ -9,8 +9,6 @@ export class RoomAreaSelectionManager implements IRoomAreaSelectionManager
     public static NOT_SELECTING_AREA: number = 1;
     public static AWAITING_MOUSE_DOWN: number = 2;
     public static SELECTING: number = 3;
-    public static HIGHLIGHT_DARKEN = 'highlight_darken';
-    public static HIGHLIGHT_BRIGHTEN = 'highlight_brighten';
     public static HIGHLIGHT_BLUE = 'highlight_blue';
 
     private static HIGHLIGHT_FILTERS: { [key: string]: ColorMatrixFilter } = {};
@@ -26,7 +24,6 @@ export class RoomAreaSelectionManager implements IRoomAreaSelectionManager
     private _highlightWidth: number = 0;
     private _highlightHeight: number = 0;
     private _callback: (rootX: number, rootY: number, width: number, height: number) => void;
-    private _highlightType: string = RoomAreaSelectionManager.HIGHLIGHT_BLUE;
 
     constructor(roomEngine: IRoomEngine)
     {
@@ -45,35 +42,15 @@ export class RoomAreaSelectionManager implements IRoomAreaSelectionManager
             if(roomObject.visualization instanceof FurnitureVisualization) roomObject.visualization.lookThrough = true;
         });
 
-        const brightenFilter = new ColorMatrixFilter();
-
-        brightenFilter.matrix = [
-            1.5, 0, 0, 0,
-            0, 1.5, 0, 0,
-            0, 0, 1.5, 0,
-            0, 0, 0, 1,
-            0, 0.0784, 0.0784, 0];
-
         const blueFilter = new ColorMatrixFilter();
 
         blueFilter.matrix = [
-            1.05, 0, 0, 0,
-            0, 1.3, 0, 0,
-            0, 0, 1.8, 0,
-            0, 0, 0, 1,
-            0, 0.0314, 0.0784, 0];
+            0.545, 0.545, 0.545, 0, 0,
+            0.886, 0.886, 0.886, 0, 0,
+            0.973, 0.973, 0.973, 0, 0,
+            0, 0, 0, 0.8, 0
+        ];
 
-        const darkenFilter = new ColorMatrixFilter();
-
-        darkenFilter.matrix = [
-            0.55, 0, 0, 0,
-            0, 0.55, 0, 0,
-            0, 0, 0.55, 0,
-            0, 0, 0, 1,
-            -0.0392, -0.0392, -0.0392, 0];
-
-        RoomAreaSelectionManager.HIGHLIGHT_FILTERS[RoomAreaSelectionManager.HIGHLIGHT_DARKEN] = darkenFilter;
-        RoomAreaSelectionManager.HIGHLIGHT_FILTERS[RoomAreaSelectionManager.HIGHLIGHT_BRIGHTEN] = brightenFilter;
         RoomAreaSelectionManager.HIGHLIGHT_FILTERS[RoomAreaSelectionManager.HIGHLIGHT_BLUE] = blueFilter;
     }
 
@@ -201,15 +178,16 @@ export class RoomAreaSelectionManager implements IRoomAreaSelectionManager
 
         if(!roomObject) return;
 
-        (roomObject.visualization as RoomVisualization)?.initializeHighlightArea(rootX, rootY, width, height, RoomAreaSelectionManager.HIGHLIGHT_FILTERS[this._highlightType]);
+        (roomObject.visualization as RoomVisualization)?.initializeHighlightArea(
+            rootX, rootY, width, height, RoomAreaSelectionManager.HIGHLIGHT_FILTERS[RoomAreaSelectionManager.HIGHLIGHT_BLUE]
+        );
     }
 
-    public activate(callback: (rootX: number, rootY: number, width: number, height: number) => void, highlightType: string): boolean
+    public activate(callback: (rootX: number, rootY: number, width: number, height: number) => void): boolean
     {
         if(this._state !== RoomAreaSelectionManager.NOT_ACTIVE) return false;
 
         this._callback = callback;
-        this._highlightType = highlightType;
 
         for(const roomObject of this.getAllFurniture())
         {
@@ -239,6 +217,11 @@ export class RoomAreaSelectionManager implements IRoomAreaSelectionManager
         this.clearHighlight();
 
         this._state = RoomAreaSelectionManager.NOT_ACTIVE;
+    }
+
+    public selectingStarted(): boolean
+    {
+        return this._state === RoomAreaSelectionManager.SELECTING || this._state === RoomAreaSelectionManager.AWAITING_MOUSE_DOWN;
     }
 
     public get areaSelectionState(): number
