@@ -24,6 +24,7 @@ export class RoomPlaneParser
     private _floorHolesInverted: Map<number, RoomFloorHole>;
     private _floorHoleMatrix: boolean[][];
     private floorTiles: number[][];
+    private doorPosition: IVector3D;
 
     constructor()
     {
@@ -1023,6 +1024,7 @@ export class RoomPlaneParser
         this.extractPlanes(this.floorTiles);
         if(k != null)
         {
+            this.doorPosition = new Vector3d(k.x, k.y, _local_2);
             this.setTileHeight(k.x, k.y, _local_2);
             this.addFloor(new Vector3d((k.x + 0.5), (k.y + 0.5), _local_2), new Vector3d(-1, 0, 0), new Vector3d(0, -1, 0), false, false, false, false);
         }
@@ -1651,36 +1653,38 @@ export class RoomPlaneParser
     private initializeHole(param1: RoomFloorHole, param2: boolean = false): void
     {
         let k: number;
-        let _local_2: number;
-        let _local_3: boolean[];
-        let _local_6: number;
-        let _local_7: number;
-        let _local_8: number;
-        let _local_9: number;
-        const _local_5: RoomFloorHole = param1;
-        if(_local_5 != null)
+        let localHeight: number;
+        let localWidth: boolean[];
+        let rootX: number;
+        let width: number;
+        let rootY: number;
+        let height: number;
+        const floorHoleData: RoomFloorHole = param1;
+        if(floorHoleData != null)
         {
-            _local_6 = _local_5.x;
-            _local_7 = ((_local_5.x + _local_5.width) - 1);
-            _local_8 = _local_5.y;
-            _local_9 = ((_local_5.y + _local_5.height) - 1);
-            _local_6 = ((_local_6 < 0) ? 0 : _local_6);
-            _local_7 = ((_local_7 >= this._width) ? (this._width - 1) : _local_7);
-            _local_8 = ((_local_8 < 0) ? 0 : _local_8);
-            _local_9 = ((_local_9 >= this._height) ? (this._height - 1) : _local_9);
-            _local_2 = _local_8;
-            while(_local_2 <= _local_9)
+            rootX = floorHoleData.x;
+            width = ((floorHoleData.x + floorHoleData.width) - 1);
+            rootY = floorHoleData.y;
+            height = ((floorHoleData.y + floorHoleData.height) - 1);
+            rootX = ((rootX < 0) ? 0 : rootX);
+            width = ((width >= this._width) ? (this._width - 1) : width);
+            rootY = ((rootY < 0) ? 0 : rootY);
+            height = ((height >= this._height) ? (this._height - 1) : height);
+            localHeight = rootY;
+            while(localHeight <= height)
             {
-                _local_3 = this._floorHoleMatrix[_local_2];
-                k = _local_6;
-                while(k <= _local_7)
+                localWidth = this._floorHoleMatrix[localHeight];
+                k = rootX;
+                while(k <= width)
                 {
-                    _local_3[k] = !param2;
+                    localWidth[k] = !param2;
                     k++;
                 }
-                _local_2++;
+                localHeight++;
             }
         }
+
+        this._floorHoleMatrix[this.doorPosition.y][this.doorPosition.x] = false;
     }
 
     private extractPlanes(param1: number[][], param2: number = 0, param3: number = 0, param4: number = -1, param5: number = -1, param6: boolean = false): void

@@ -42,16 +42,16 @@ export class FurnitureAreaHideLogic extends FurnitureMultiStateLogic
         const rootY = numberData.getValue(2);
         const width = numberData.getValue(3);
         const length = numberData.getValue(4);
-        const invisibility = (numberData.getValue(5) === 1);
-        const wallItems = (numberData.getValue(6) === 1);
+        const hideItems = (numberData.getValue(5) === 1);
+        const walkable = (numberData.getValue(6) === 1);
         const invert = (numberData.getValue(7) === 1);
 
         this.object.model.setValue(RoomObjectVariable.FURNITURE_AREA_HIDE_ROOT_X, rootX);
         this.object.model.setValue(RoomObjectVariable.FURNITURE_AREA_HIDE_ROOT_Y, rootY);
         this.object.model.setValue(RoomObjectVariable.FURNITURE_AREA_HIDE_WIDTH, width);
         this.object.model.setValue(RoomObjectVariable.FURNITURE_AREA_HIDE_LENGTH, length);
-        this.object.model.setValue(RoomObjectVariable.FURNITURE_AREA_HIDE_INVISIBILITY, ((invisibility) ? 1 : 0));
-        this.object.model.setValue(RoomObjectVariable.FURNITURE_AREA_HIDE_WALL_ITEMS, ((wallItems) ? 1 : 0));
+        this.object.model.setValue(RoomObjectVariable.FURNITURE_AREA_HIDE_HIDE_ITEMS, ((hideItems) ? 1 : 0));
+        this.object.model.setValue(RoomObjectVariable.FURNITURE_AREA_HIDE_WALKABLE, ((walkable) ? 1 : 0));
         this.object.model.setValue(RoomObjectVariable.FURNITURE_AREA_HIDE_INVERT, ((invert) ? 1 : 0));
         this.object.setState(state, 0);
     }

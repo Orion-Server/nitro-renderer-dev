@@ -8,6 +8,8 @@ export class AreaHideMessageData
     private _rootY: number;
     private _width: number;
     private _length: number;
+    private _hideItems: boolean;
+    private _walkable: boolean;
     private _invert: boolean;
 
     constructor(wrapper: IMessageDataWrapper)
@@ -18,7 +20,9 @@ export class AreaHideMessageData
         this._rootY = wrapper.readInt();
         this._width = wrapper.readInt();
         this._length = wrapper.readInt();
-        this._invert = wrapper.readBoolean();
+        this._hideItems = wrapper.readInt() == 1;
+        this._walkable = wrapper.readInt() == 1;
+        this._invert = wrapper.readInt() == 1;
     }
 
     public get furniId(): number
@@ -49,6 +53,16 @@ export class AreaHideMessageData
     public get length(): number
     {
         return this._length;
+    }
+
+    public get hideItems(): boolean
+    {
+        return this._hideItems;
+    }
+
+    public get walkable(): boolean
+    {
+        return this._walkable;
     }
 
     public get invert(): boolean

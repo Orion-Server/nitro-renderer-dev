@@ -89,8 +89,8 @@ export class RoomObjectVariable
     public static FURNITURE_AREA_HIDE_ROOT_Y: string = 'furniture_area_hide_root_y';
     public static FURNITURE_AREA_HIDE_WIDTH: string = 'furniture_area_hide_width';
     public static FURNITURE_AREA_HIDE_LENGTH: string = 'furniture_area_hide_length';
-    public static FURNITURE_AREA_HIDE_INVISIBILITY: string = 'furniture_area_hide_invisibility';
-    public static FURNITURE_AREA_HIDE_WALL_ITEMS: string = 'furniture_area_hide_wall_items';
+    public static FURNITURE_AREA_HIDE_WALKABLE: string = 'furniture_area_hide_walkable';
+    public static FURNITURE_AREA_HIDE_HIDE_ITEMS: string = 'furniture_area_hide_hide_items';
     public static FURNITURE_AREA_HIDE_INVERT: string = 'furniture_area_hide_invert';
     public static FURNITURE_USES_PLANE_MASK: string = 'furniture_uses_plane_mask';
     public static FURNITURE_PLANE_MASK_TYPE: string = 'furniture_plane_mask_type';

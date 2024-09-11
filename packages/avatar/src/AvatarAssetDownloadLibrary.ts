@@ -34,10 +34,7 @@ export class AvatarAssetDownloadLibrary implements IAvatarAssetDownloadLibrary
         {
             this._state = AvatarAssetDownloadLibrary.LOADING;
 
-            console.log(this._downloadUrl)
             const status = await this._assetManager.downloadAsset(this._downloadUrl);
-
-            console.log(status)
 
             if(!status) throw new Error('Could not download asset');
         }
