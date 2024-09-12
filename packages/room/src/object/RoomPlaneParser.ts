@@ -24,7 +24,6 @@ export class RoomPlaneParser
     private _floorHolesInverted: Map<number, RoomFloorHole>;
     private _floorHoleMatrix: boolean[][];
     private floorTiles: number[][];
-    private doorPosition: IVector3D;
 
     constructor()
     {
@@ -635,13 +634,14 @@ export class RoomPlaneParser
                 if(this._floorHoleMatrix[_local_3] === undefined) this._floorHoleMatrix[_local_3] = [];
                 if(this._floorHoleMatrix[_local_3][_local_2])
                 {
-                    this.setTileHeight(_local_2, _local_3, RoomPlaneParser.TILE_HOLE);
+                    if(_local_3 != _local_4.y || _local_2 != _local_4.x) {
+                        this.setTileHeight(_local_2, _local_3, RoomPlaneParser.TILE_HOLE);
+                    }
                 }
                 _local_2++;
             }
             _local_3++;
         }
-
         return this.initialize(_local_4);
     }
 
@@ -1024,7 +1024,6 @@ export class RoomPlaneParser
         this.extractPlanes(this.floorTiles);
         if(k != null)
         {
-            this.doorPosition = new Vector3d(k.x, k.y, _local_2);
             this.setTileHeight(k.x, k.y, _local_2);
             this.addFloor(new Vector3d((k.x + 0.5), (k.y + 0.5), _local_2), new Vector3d(-1, 0, 0), new Vector3d(0, -1, 0), false, false, false, false);
         }
@@ -1683,8 +1682,6 @@ export class RoomPlaneParser
                 localHeight++;
             }
         }
-
-        this._floorHoleMatrix[this.doorPosition.y][this.doorPosition.x] = false;
     }
 
     private extractPlanes(param1: number[][], param2: number = 0, param3: number = 0, param4: number = -1, param5: number = -1, param6: boolean = false): void
