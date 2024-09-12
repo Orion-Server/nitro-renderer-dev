@@ -54,4 +54,5 @@
     public static ROOM_LINK: string = 'RWE_ROOM_LINK';
     public static CRAFTING: string = 'RWE_CRAFTING';
     public static ROOMGAME_CHECKERS: string = 'RWE_GAME_CHECKERS';
+    public static ROOM_AREA_HIDER: string = 'RWE_ROOM_AREA_HIDER';
 }

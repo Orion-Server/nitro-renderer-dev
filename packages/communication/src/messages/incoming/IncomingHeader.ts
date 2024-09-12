@@ -267,6 +267,7 @@ export class IncomingHeader
     public static GET_USER_TAGS = 1255;
     public static WIRED_ACTION = 1434;
     public static WIRED_CONDITION = 1108;
+    public static WIRED_SELECTOR = 9011;
     public static WIRED_ERROR = 156;
     public static WIRED_OPEN = 1830;
     public static WIRED_REWARD = 178;

@@ -634,7 +634,11 @@ export class RoomPlaneParser
                 if(this._floorHoleMatrix[_local_3] === undefined) this._floorHoleMatrix[_local_3] = [];
                 if(this._floorHoleMatrix[_local_3][_local_2])
                 {
-                    if(_local_3 != _local_4.y || _local_2 != _local_4.x) {
+                    if(_local_4 != null && _local_4.hasOwnProperty("x") && _local_4.hasOwnProperty("y")){
+                        if(_local_3 != _local_4.y || _local_2 != _local_4.x) {
+                            this.setTileHeight(_local_2, _local_3, RoomPlaneParser.TILE_HOLE);
+                        }
+                    } else {
                         this.setTileHeight(_local_2, _local_3, RoomPlaneParser.TILE_HOLE);
                     }
                 }

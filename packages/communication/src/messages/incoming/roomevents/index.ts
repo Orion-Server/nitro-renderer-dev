@@ -1,5 +1,6 @@
 export * from './WiredFurniActionEvent';
 export * from './WiredFurniConditionEvent';
+export * from './WiredFurniSelectorEvent';
 export * from './WiredFurniTriggerEvent';
 export * from './WiredOpenEvent';
 export * from './WiredRewardResultMessageEvent';

@@ -1,4 +1,4 @@
-import { IRoomGeometry, MouseEventType, NumberDataType, RoomObjectVariable } from '@nitrots/api';
+import { ContextMenuEnum, IRoomGeometry, MouseEventType, NumberDataType, RoomObjectVariable, RoomWidgetEnum } from '@nitrots/api';
 import { RoomObjectEvent, RoomObjectStateChangedEvent, RoomObjectWidgetRequestEvent, RoomSpriteMouseEvent } from '@nitrots/events';
 import { ObjectDataUpdateMessage, RoomObjectUpdateMessage } from '../../../messages';
 import { FurnitureMultiStateLogic } from './FurnitureMultiStateLogic';
@@ -7,7 +7,9 @@ export class FurnitureAreaHideLogic extends FurnitureMultiStateLogic
 {
     public getEventTypes(): string[]
     {
-        const types = [RoomObjectWidgetRequestEvent.AREA_HIDE];
+        const types = [
+            RoomObjectWidgetRequestEvent.AREA_HIDE
+        ];
 
         return this.mergeTypes(super.getEventTypes(), types);
     }
@@ -61,6 +63,8 @@ export class FurnitureAreaHideLogic extends FurnitureMultiStateLogic
         if(!this.object || !this.eventDispatcher) return;
 
         this.eventDispatcher.dispatchEvent(new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.AREA_HIDE, this.object));
+
+        super.useObject();
     }
 
     public mouseEvent(event: RoomSpriteMouseEvent, geometry: IRoomGeometry): void
@@ -92,5 +96,27 @@ export class FurnitureAreaHideLogic extends FurnitureMultiStateLogic
         }
 
         super.mouseEvent(event, geometry);
+    }
+
+    public tearDown(): void
+    {
+        if(this.object.model.getValue<number>(RoomObjectVariable.FURNITURE_REAL_ROOM_OBJECT) === 1)
+        {
+            if(this.widget) this.eventDispatcher.dispatchEvent(new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.CLOSE_WIDGET, this.object));
+
+            if(this.contextMenu) this.eventDispatcher.dispatchEvent(new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.CLOSE_FURNI_CONTEXT_MENU, this.object));
+        }
+
+        super.tearDown();
+    }
+
+    public get contextMenu(): string
+    {
+        return ContextMenuEnum.GENERIC_USABLE;
+    }
+
+    public get widget(): string
+    {
+        return RoomWidgetEnum.ROOM_AREA_HIDER;
     }
 }
