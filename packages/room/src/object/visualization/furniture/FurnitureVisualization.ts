@@ -44,6 +44,9 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
     private _lookThrough: boolean;
     private _needsLookThroughUpdate: boolean;
 
+    private _invisible: boolean;
+    private _needsInvisibleUpdate: boolean;
+
     constructor()
     {
         super();
@@ -79,6 +82,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
 
         this._animationNumber = 0;
         this._lookThrough = false;
+        this._invisible = false;
     }
 
     public initialize(data: IObjectVisualizationData): boolean
@@ -169,6 +173,12 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
         {
             updateSprites = true;
             this._needsLookThroughUpdate = false;
+        }
+
+        if(this._needsInvisibleUpdate)
+        {
+            updateSprites = true;
+            this._needsInvisibleUpdate = false;
         }
 
         let number = 0;
@@ -292,7 +302,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
 
             if(assetData)
             {
-                sprite.visible = true;
+                sprite.visible = !this._invisible;
                 sprite.type = this._type;
                 sprite.texture = this.getTexture(scale, layerId, assetData);
                 sprite.flipH = assetData.flipH;
@@ -330,7 +340,7 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
                 sprite.name = assetName;
                 sprite.libraryAssetName = this.getLibraryAssetNameForSprite(assetData, sprite);
                 sprite.posture = this.getPostureForAsset(scale, assetData.source);
-                sprite.clickHandling = this._clickHandling;
+                sprite.clickHandling = !this._invisible && this._clickHandling;
 
                 if(sprite.blendMode !== 'add') sprite.filters = this._filters;
             }
@@ -603,6 +613,14 @@ export class FurnitureVisualization extends RoomObjectSpriteVisualization
 
         this._lookThrough = flag;
         this._needsLookThroughUpdate = true;
+    }
+
+    public set invisible(flag: boolean)
+    {
+        if(this._invisible == flag) return;
+
+        this._invisible = flag;
+        this._needsInvisibleUpdate = true;
     }
 
     protected get direction(): number
