@@ -311,14 +311,6 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
 
             return;
         }
-
-        if(category === RoomObjectCategory.WALL)
-        {
-            // This packet only sends a negative number to tell the server that its a wall item
-            GetCommunication().connection.send(new ClickFurniMessageComposer(-Math.abs(objectId), category));
-
-            return;
-        }
     }
 
     private handleRoomObjectMouseClickEvent(event: RoomObjectMouseEvent, roomId: number): void
