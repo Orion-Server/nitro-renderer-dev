@@ -273,6 +273,7 @@ export class OutgoingHeader
     public static WIRED_CONDITION_SAVE = 3203;
     public static WIRED_OPEN = 768;
     public static WIRED_TRIGGER_SAVE = 1520;
+    public static WIRED_ADDON_SAVE = 3204;
     public static GET_ITEM_DATA = 3964;
     public static ONE_WAY_DOOR_CLICK = 2765;
     public static REMOVE_WALL_ITEM = 3336;
