@@ -1832,7 +1832,7 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         return true;
     }
 
-    public updateRoomObjectUserLocation(roomId: number, objectId: number, location: IVector3D, targetLocation: IVector3D, canStandUp: boolean = false, baseY: number = 0, direction: IVector3D = null, headDirection: number = NaN): boolean
+    public updateRoomObjectUserLocation(roomId: number, objectId: number, location: IVector3D, targetLocation: IVector3D, canStandUp: boolean = false, baseY: number = 0, direction: IVector3D = null, headDirection: number = NaN, animationTime: number = NaN, skipUpdatePosition: boolean = false): boolean
     {
         const object = this.getRoomObjectUser(roomId, objectId);
 
@@ -1843,9 +1843,6 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         if(!direction) direction = object.getDirection();
 
         if(isNaN(headDirection)) headDirection = object.model.getValue<number>(RoomObjectVariable.HEAD_DIRECTION);
-
-        let animationTime = arguments.length >= 8 ? arguments[8] : NaN;
-        let skipUpdatePosition = arguments.length >= 9 ? arguments[9] : false;
 
         object.processUpdateMessage(new ObjectAvatarUpdateMessage(this.fixedUserLocation(roomId, location), this.fixedUserLocation(roomId, targetLocation), direction, headDirection, canStandUp, baseY, animationTime, skipUpdatePosition));
 

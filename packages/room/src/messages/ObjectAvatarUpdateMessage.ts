@@ -7,10 +7,11 @@ export class ObjectAvatarUpdateMessage extends ObjectMoveUpdateMessage
     private _canStandUp: boolean;
     private _baseY: number;
 
-    constructor(location: IVector3D, targetLocation: IVector3D, direction: IVector3D, headDirection: number, canStandUp: boolean, baseY: number)
+    constructor(location: IVector3D, targetLocation: IVector3D, direction: IVector3D, headDirection: number, canStandUp: boolean, baseY: number, animationTime: number = NaN, skipUpdatePosition: boolean = false)
     {
-        super(location, targetLocation, direction, false, arguments.length >= 7 ? arguments[7] : NaN, arguments.length >= 8 ? arguments[8] : false);
+        super(location, targetLocation, direction, false, animationTime, skipUpdatePosition);
 
+        console.log(this.animationTime, this.skipUpdatePosition);
         this._headDirection = headDirection;
         this._canStandUp = canStandUp;
         this._baseY = baseY;

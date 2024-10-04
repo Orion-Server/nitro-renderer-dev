@@ -134,7 +134,6 @@ export class MovingObjectLogic extends RoomObjectLogicBase
     {
         if(!message || !this.object || !message.location) return;
 
-        console.log("a mensagem", message)
         this._updateInterval = isNaN(message.animationTime) ? MovingObjectLogic.DEFAULT_UPDATE_INTERVAL : message.animationTime;
 
         this._changeTime = this._lastUpdateTime;
