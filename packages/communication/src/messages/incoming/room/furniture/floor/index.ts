@@ -3,3 +3,4 @@ export * from './FurnitureFloorEvent';
 export * from './FurnitureFloorRemoveEvent';
 export * from './FurnitureFloorUpdateEvent';
 export * from './VisibleFurnitureFloorEvent';
+export * from './WiredObjectMovementsEvent';

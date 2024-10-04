@@ -9,7 +9,7 @@ export class ObjectAvatarUpdateMessage extends ObjectMoveUpdateMessage
 
     constructor(location: IVector3D, targetLocation: IVector3D, direction: IVector3D, headDirection: number, canStandUp: boolean, baseY: number)
     {
-        super(location, targetLocation, direction);
+        super(location, targetLocation, direction, false, arguments.length >= 7 ? arguments[7] : NaN, arguments.length >= 8 ? arguments[8] : false);
 
         this._headDirection = headDirection;
         this._canStandUp = canStandUp;

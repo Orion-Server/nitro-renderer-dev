@@ -1,4 +1,5 @@
 import { IRoomObjectController, IRoomObjectUpdateMessage, IVector3D, RoomObjectVariable } from '@nitrots/api';
+import { RoomObjectMoveEvent } from '@nitrots/events';
 import { Vector3d } from '@nitrots/utils';
 import { ObjectMoveUpdateMessage } from '../../messages';
 import { RoomObjectLogicBase } from './RoomObjectLogicBase';
@@ -96,6 +97,8 @@ export class MovingObjectLogic extends RoomObjectLogicBase
                 this._locationDelta.y = 0;
                 this._locationDelta.z = 0;
             }
+
+            this.eventDispatcher.dispatchEvent(new RoomObjectMoveEvent(RoomObjectMoveEvent.SLIDE_ANIMATION, this.object));
         }
 
         this._lastUpdateTime = this.time;
@@ -114,7 +117,15 @@ export class MovingObjectLogic extends RoomObjectLogicBase
 
         super.processUpdateMessage(message);
 
-        if(message.location) this._location.assign(message.location);
+        if(message instanceof ObjectMoveUpdateMessage && message.skipUpdatePosition) return;
+
+        if(message.location) {
+            this._location.assign(message.location);
+
+            this._locationDelta.x = 0;
+            this._locationDelta.y = 0;
+            this._locationDelta.z = 0;
+        }
 
         if(message instanceof ObjectMoveUpdateMessage) return this.processMoveMessage(message);
     }
@@ -123,10 +134,20 @@ export class MovingObjectLogic extends RoomObjectLogicBase
     {
         if(!message || !this.object || !message.location) return;
 
+        console.log("a mensagem", message)
+        this._updateInterval = isNaN(message.animationTime) ? MovingObjectLogic.DEFAULT_UPDATE_INTERVAL : message.animationTime;
+
         this._changeTime = this._lastUpdateTime;
 
         this._locationDelta.assign(message.targetLocation);
         this._locationDelta.subtract(this._location);
+    }
+
+    public getEventTypes(): string[]
+    {
+        const events = [RoomObjectMoveEvent.SLIDE_ANIMATION];
+
+        return this.mergeTypes(super.getEventTypes(), events);
     }
 
     protected getLocationOffset(): IVector3D

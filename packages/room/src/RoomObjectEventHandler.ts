@@ -160,6 +160,7 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
                 return;
             case RoomObjectMoveEvent.POSITION_CHANGED:
             case RoomObjectMoveEvent.OBJECT_REMOVED:
+            case RoomObjectMoveEvent.SLIDE_ANIMATION:
                 this.handleSelectedObjectRemove((event as RoomObjectMoveEvent), roomId);
                 return;
             case RoomObjectWidgetRequestEvent.OPEN_WIDGET:
@@ -707,7 +708,20 @@ export class RoomObjectEventHandler implements IRoomCanvasMouseListener, IRoomOb
             case RoomObjectMoveEvent.OBJECT_REMOVED:
                 this.setSelectedAvatar(roomId, 0, false);
                 return;
+            case RoomObjectMoveEvent.SLIDE_ANIMATION:
+                this.handleObjectSlideAnimation(event, roomId);
         }
+    }
+
+    private handleObjectSlideAnimation(event: RoomObjectMoveEvent, roomId: number): void
+    {
+        if(!this._roomEngine) return;
+
+        const objectCategory = this._roomEngine.getRoomObjectCategoryForType(event.objectType);
+
+        if(objectCategory != 20) return;
+
+        this._roomEngine.updateRoomObjectMask(roomId, event.objectId)
     }
 
     private onRoomObjectWidgetRequestEvent(event: RoomObjectWidgetRequestEvent, roomId: number): void

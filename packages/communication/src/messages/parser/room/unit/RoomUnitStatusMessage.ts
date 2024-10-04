@@ -15,8 +15,9 @@ export class RoomUnitStatusMessage
     private _didMove: boolean;
     private _canStandUp: boolean;
     private _actions: RoomUnitStatusAction[];
+    private _isSlide: boolean;
 
-    constructor(id: number, x: number, y: number, z: number, height: number, headDirection: number, direction: number, targetX: number = 0, targetY: number = 0, targetZ: number = 0, didMove: boolean, canStandUp: boolean, actions: RoomUnitStatusAction[])
+    constructor(id: number, x: number, y: number, z: number, height: number, headDirection: number, direction: number, targetX: number = 0, targetY: number = 0, targetZ: number = 0, didMove: boolean, canStandUp: boolean, actions: RoomUnitStatusAction[], isSlide: boolean = false)
     {
         this._id = id;
         this._x = x;
@@ -31,6 +32,7 @@ export class RoomUnitStatusMessage
         this._didMove = didMove;
         this._canStandUp = canStandUp;
         this._actions = actions || [];
+        this._isSlide = isSlide;
     }
 
     public get id(): number
@@ -96,5 +98,10 @@ export class RoomUnitStatusMessage
     public get actions(): RoomUnitStatusAction[]
     {
         return this._actions;
+    }
+
+    public get isSlide(): boolean
+    {
+        return this._isSlide;
     }
 }

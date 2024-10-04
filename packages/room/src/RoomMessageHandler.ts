@@ -1,5 +1,5 @@
 import { AvatarGuideStatus, IConnection, IRoomCreator, IVector3D, LegacyDataType, ObjectRolling, PetType, RoomObjectCategory, RoomObjectType, RoomObjectUserType, RoomObjectVariable } from '@nitrots/api';
-import { AreaHideMessageEvent, DiceValueMessageEvent, FloorHeightMapEvent, FurnitureAliasesComposer, FurnitureAliasesEvent, FurnitureDataEvent, FurnitureFloorAddEvent, FurnitureFloorDataParser, FurnitureFloorEvent, FurnitureFloorRemoveEvent, FurnitureFloorUpdateEvent, FurnitureWallAddEvent, FurnitureWallDataParser, FurnitureWallEvent, FurnitureWallRemoveEvent, FurnitureWallUpdateEvent, GetCommunication, GetRoomEntryDataMessageComposer, GuideSessionEndedMessageEvent, GuideSessionErrorMessageEvent, GuideSessionStartedMessageEvent, IgnoreResultEvent, ItemDataUpdateMessageEvent, ObjectsDataUpdateEvent, ObjectsRollingEvent, OneWayDoorStatusMessageEvent, PetExperienceEvent, PetFigureUpdateEvent, RoomEntryTileMessageEvent, RoomEntryTileMessageParser, RoomHeightMapEvent, RoomHeightMapUpdateEvent, RoomPaintEvent, RoomReadyMessageEvent, RoomUnitChatEvent, RoomUnitChatShoutEvent, RoomUnitChatWhisperEvent, RoomUnitDanceEvent, RoomUnitEffectEvent, RoomUnitEvent, RoomUnitExpressionEvent, RoomUnitHandItemEvent, RoomUnitIdleEvent, RoomUnitInfoEvent, RoomUnitNumberEvent, RoomUnitRemoveEvent, RoomUnitStatusEvent, RoomUnitTypingEvent, RoomVisualizationSettingsEvent, UserInfoEvent, VisibleFurnitureFloorEvent, YouArePlayingGameEvent } from '@nitrots/communication';
+import { AreaHideMessageEvent, DiceValueMessageEvent, FloorHeightMapEvent, FurnitureAliasesComposer, FurnitureAliasesEvent, FurnitureDataEvent, FurnitureFloorAddEvent, FurnitureFloorDataParser, FurnitureFloorEvent, FurnitureFloorRemoveEvent, FurnitureFloorUpdateEvent, FurnitureWallAddEvent, FurnitureWallDataParser, FurnitureWallEvent, FurnitureWallRemoveEvent, FurnitureWallUpdateEvent, GetCommunication, GetRoomEntryDataMessageComposer, GuideSessionEndedMessageEvent, GuideSessionErrorMessageEvent, GuideSessionStartedMessageEvent, IgnoreResultEvent, ItemDataUpdateMessageEvent, ObjectsDataUpdateEvent, ObjectsRollingEvent, OneWayDoorStatusMessageEvent, PetExperienceEvent, PetFigureUpdateEvent, RoomEntryTileMessageEvent, RoomEntryTileMessageParser, RoomHeightMapEvent, RoomHeightMapUpdateEvent, RoomPaintEvent, RoomReadyMessageEvent, RoomUnitChatEvent, RoomUnitChatShoutEvent, RoomUnitChatWhisperEvent, RoomUnitDanceEvent, RoomUnitEffectEvent, RoomUnitEvent, RoomUnitExpressionEvent, RoomUnitHandItemEvent, RoomUnitIdleEvent, RoomUnitInfoEvent, RoomUnitNumberEvent, RoomUnitRemoveEvent, RoomUnitStatusEvent, RoomUnitTypingEvent, RoomVisualizationSettingsEvent, UserInfoEvent, VisibleFurnitureFloorEvent, WiredFurniMovementParser, WiredObjectMovementsEvent, WiredUserMovementParser, YouArePlayingGameEvent } from '@nitrots/communication';
 import { GetRoomSessionManager, GetSessionDataManager } from '@nitrots/session';
 import { Vector3d } from '@nitrots/utils';
 import { GetRoomEngine } from './GetRoomEngine';
@@ -72,6 +72,7 @@ export class RoomMessageHandler
         this._connection.addMessageEvent(new GuideSessionStartedMessageEvent(this.onGuideSessionStartedMessageEvent.bind(this)));
         this._connection.addMessageEvent(new GuideSessionEndedMessageEvent(this.onGuideSessionEndedMessageEvent.bind(this)));
         this._connection.addMessageEvent(new GuideSessionErrorMessageEvent(this.onGuideSessionErrorMessageEvent.bind(this)));
+        this._connection.addMessageEvent(new WiredObjectMovementsEvent(this.onWiredObjectMovementsEvent.bind(this)));
     }
 
     public setRoomId(id: number): void
@@ -736,7 +737,7 @@ export class RoomMessageHandler
 
             if(status.didMove) goal = new Vector3d(status.targetX, status.targetY, status.targetZ);
 
-            this._roomEngine.updateRoomObjectUserLocation(this._currentRoomId, status.id, location, goal, status.canStandUp, height, direction, status.headDirection);
+            this._roomEngine.updateRoomObjectUserLocation(this._currentRoomId, status.id, location, goal, status.canStandUp, height, direction, status.headDirection, NaN, status.isSlide);
             this._roomEngine.updateRoomObjectUserFlatControl(this._currentRoomId, status.id, null);
 
             let isPosture = true;
@@ -752,6 +753,8 @@ export class RoomMessageHandler
 
                     switch(action.action)
                     {
+                        case 'wf':
+                            break;
                         case 'flatctrl':
                             this._roomEngine.updateRoomObjectUserFlatControl(this._currentRoomId, status.id, action.value);
                             break;
@@ -825,6 +828,113 @@ export class RoomMessageHandler
         if(!parser) return;
 
         this._roomEngine.updateRoomObjectUserAction(this._currentRoomId, parser.roomIndex, RoomObjectVariable.FIGURE_GAINED_EXPERIENCE, parser.gainedExperience);
+    }
+
+    private onWiredObjectMovementsEvent(event: WiredObjectMovementsEvent): void
+    {
+        if(!(event instanceof WiredObjectMovementsEvent) || !event.connection || !this._roomEngine) return;
+
+        let parser = event.getParser();
+
+        for (let wiredMove of parser.furniMoves) {
+            this.onWiredFurniMove(wiredMove);
+        }
+
+        for (let userMove of parser.userMoves) {
+            this.onWiredUserMove(userMove);
+        }
+    }
+
+    private onWiredFurniMove(furniMove: WiredFurniMovementParser): void {
+        let direction = new Vector3d(furniMove.rotation % 8 * 45);
+
+        this._roomEngine.updateRoomObjectFloorLocation(
+            this._currentRoomId,
+            furniMove.itemId,
+            furniMove.sourcePosition,
+            direction,
+            furniMove.targetPosition,
+            furniMove.animationTime
+        )
+    }
+
+    private onWiredUserMove(userMove: WiredUserMovementParser): void {
+        let canStandUp;
+
+        if (userMove.moveType === "sld" && this._roomEngine.getRoomInstance(this._currentRoomId)) {
+            let userInstance = this._roomEngine.getRoomObjectUser(userMove.userId, 100);
+
+            if (userInstance != null) {
+                canStandUp = userInstance.model.getValue(RoomObjectVariable.FIGURE_CAN_STAND_UP);
+            }
+        }
+
+        let bodyDirectionAngle = new Vector3d(userMove.bodyDirection % 8 * 45);
+        let headDirectionAngle = userMove.headDirection % 8 * 45;
+
+        this._roomEngine.updateRoomObjectUserLocation(
+            this._currentRoomId,
+            userMove.userId,
+            this.roundLocation(userMove.sourcePosition),
+            this.roundLocation(userMove.targetPosition),
+            canStandUp,
+            0,
+            bodyDirectionAngle,
+            headDirectionAngle,
+            userMove.animationTime
+        );
+
+        this.setUserMovePosture(userMove.userId, userMove.moveType);
+    }
+
+    roundLocation(location: IVector3D): IVector3D {
+        var screenPos, newLocation, roomGeometry;
+
+        roomGeometry = this._roomEngine.getRoomGeometry(this._currentRoomId);
+
+        if (roomGeometry == null || (screenPos = roomGeometry.getScreenPosition(location)) == null) {
+            return location;
+        }
+
+        newLocation = new Vector3d(location.x, location.y, location.z + 0.01);
+
+        if ((roomGeometry = roomGeometry.getScreenPosition(newLocation)) == null) {
+            return location;
+        }
+
+        var deltaScreenY = screenPos.y - roomGeometry.y;
+
+        if (deltaScreenY === 0) {
+            return location;
+        }
+
+        var roundedZ = location.z + (screenPos.y - Math.round(screenPos.y)) / (100 * deltaScreenY);
+
+        return new Vector3d(location.x, location.y, roundedZ);
+    }
+
+    setUserMovePosture(userId: number, moveType: string): void {
+        if(this._roomEngine.getRoomInstance(this._currentRoomId) == null) return;
+
+        let userInstance = this._roomEngine.getRoomObjectUser(userId, 100);
+
+        if(userInstance == null || userInstance.type == RoomObjectUserType.MONSTER_PLANT) return;
+
+        let userModel = userInstance.model,
+            postureType = null;
+
+        switch (moveType) {
+            case "mv":
+                postureType = "mv";
+                break;
+            case "sld":
+                let currentPosture = userModel.getValue<string>(RoomObjectVariable.FIGURE_POSTURE);
+
+                postureType = currentPosture == "mv" ? "std" : currentPosture;
+                break;
+        }
+
+        this._roomEngine.updateRoomObjectUserPosture(this._currentRoomId, userId, postureType);
     }
 
     private onYouArePlayingGameEvent(event: YouArePlayingGameEvent): void

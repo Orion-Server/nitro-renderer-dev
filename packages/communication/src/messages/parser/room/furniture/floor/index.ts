@@ -4,3 +4,6 @@ export * from './FurnitureFloorParser';
 export * from './FurnitureFloorRemoveParser';
 export * from './FurnitureFloorUpdateParser';
 export * from './VisibleFurnitureFloorParser';
+export * from './WiredFurniMovementParser';
+export * from './WiredObjectMovementsParser';
+export * from './WiredUserMovementParser';

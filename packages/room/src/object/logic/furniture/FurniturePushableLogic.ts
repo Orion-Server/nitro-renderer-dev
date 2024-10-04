@@ -51,11 +51,13 @@ export class FurniturePushableLogic extends FurnitureMultiStateLogic
 
         if(message.location && !isMoveMessage) super.processUpdateMessage(new ObjectMoveUpdateMessage(message.location, message.location, message.direction));
 
+        let updateInterval = !isMoveMessage || isNaN(message.animationTime) ? MovingObjectLogic.DEFAULT_UPDATE_INTERVAL : message.animationTime;
+
         if(message instanceof ObjectDataUpdateMessage)
         {
             if(message.state > 0)
             {
-                this.updateInterval = MovingObjectLogic.DEFAULT_UPDATE_INTERVAL / this.getUpdateIntervalValue(message.state);
+                this.updateInterval = updateInterval / this.getUpdateIntervalValue(message.state);
             }
             else
             {

@@ -49,4 +49,6 @@ export interface IRoomCreator
     getPetTypeId(figure: string): number;
     refreshTileObjectMap(k: number, _arg_2: string): void;
     setRoomEngineGameMode(roomId: number, isPlaying: boolean): void;
+    updateRoomObjectFloorLocation(roomId: number, objectId: number, location: IVector3D, direction: IVector3D, target: IVector3D, animationTime: number): void;
+    getRoomGeometry(roomId: number);
 }

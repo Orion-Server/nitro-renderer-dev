@@ -56,7 +56,7 @@ export class RoomUnitStatusParser implements IMessageParser
         let height = 0;
         let canStandUp = false;
         let didMove = false;
-        const isSlide = false;
+        let isSlide = false;
 
         if(actions)
         {
@@ -68,6 +68,10 @@ export class RoomUnitStatusParser implements IMessageParser
                 const parts = action.split(' ');
 
                 if(parts[0] === '') continue;
+
+                if(parts[0] == "wf") {
+                    isSlide = true;
+                }
 
                 if(parts.length >= 2)
                 {
@@ -108,7 +112,7 @@ export class RoomUnitStatusParser implements IMessageParser
                 }
             }
 
-            this._statuses.push(new RoomUnitStatusMessage(unitId, x, y, z, height, headDirection, direction, targetX, targetY, targetZ, didMove, canStandUp, statusActions));
+            this._statuses.push(new RoomUnitStatusMessage(unitId, x, y, z, height, headDirection, direction, targetX, targetY, targetZ, didMove, canStandUp, statusActions, isSlide));
         }
     }
 

@@ -14,7 +14,7 @@ import { RoomInstance } from './RoomInstance';
 import { RoomObjectEventHandler } from './RoomObjectEventHandler';
 import { RoomVariableEnum } from './RoomVariableEnum';
 import { ObjectAvatarCarryObjectUpdateMessage, ObjectAvatarChatUpdateMessage, ObjectAvatarDanceUpdateMessage, ObjectAvatarEffectUpdateMessage, ObjectAvatarExperienceUpdateMessage, ObjectAvatarExpressionUpdateMessage, ObjectAvatarFigureUpdateMessage, ObjectAvatarFlatControlUpdateMessage, ObjectAvatarGestureUpdateMessage, ObjectAvatarGuideStatusUpdateMessage, ObjectAvatarMutedUpdateMessage, ObjectAvatarOwnMessage, ObjectAvatarPetGestureUpdateMessage, ObjectAvatarPlayerValueUpdateMessage, ObjectAvatarPlayingGameUpdateMessage, ObjectAvatarPostureUpdateMessage, ObjectAvatarSignUpdateMessage, ObjectAvatarSleepUpdateMessage, ObjectAvatarTypingUpdateMessage, ObjectAvatarUpdateMessage, ObjectAvatarUseObjectUpdateMessage, ObjectDataUpdateMessage, ObjectGroupBadgeUpdateMessage, ObjectHeightUpdateMessage, ObjectItemDataUpdateMessage, ObjectModelDataUpdateMessage, ObjectMoveUpdateMessage, ObjectRoomColorUpdateMessage, ObjectRoomFloorHideAreaUpdateMessage, ObjectRoomFloorHoleUpdateMessage, ObjectRoomMaskUpdateMessage, ObjectRoomPlanePropertyUpdateMessage, ObjectRoomPlaneVisibilityUpdateMessage, ObjectRoomUpdateMessage, ObjectStateUpdateMessage, RoomObjectUpdateMessage } from './messages';
-import { RoomLogic, RoomMapData } from './object';
+import { MovingObjectLogic, RoomLogic, RoomMapData } from './object';
 import { RoomRenderer } from './renderer';
 import { RoomAreaSelectionManager, RoomCamera, RoomData, RoomEnterEffect, RoomFurnitureData, RoomGeometry, RoomInstanceData, RoomObjectBadgeImageAssetListener } from './utils';
 
@@ -1844,7 +1844,10 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
 
         if(isNaN(headDirection)) headDirection = object.model.getValue<number>(RoomObjectVariable.HEAD_DIRECTION);
 
-        object.processUpdateMessage(new ObjectAvatarUpdateMessage(this.fixedUserLocation(roomId, location), this.fixedUserLocation(roomId, targetLocation), direction, headDirection, canStandUp, baseY));
+        let animationTime = arguments.length >= 8 ? arguments[8] : NaN;
+        let skipUpdatePosition = arguments.length >= 9 ? arguments[9] : false;
+
+        object.processUpdateMessage(new ObjectAvatarUpdateMessage(this.fixedUserLocation(roomId, location), this.fixedUserLocation(roomId, targetLocation), direction, headDirection, canStandUp, baseY, animationTime, skipUpdatePosition));
 
         const roomSession = this._roomSessionManager.getSession(roomId);
 
@@ -2008,6 +2011,26 @@ export class RoomEngine implements IRoomEngine, IRoomCreator, IRoomEngineService
         if(!object) return;
 
         object.processUpdateMessage(new ObjectAvatarOwnMessage());
+    }
+
+    public getRoomGeometry(roomId: number) {
+        let roomCanvas = this.getRoomInstanceRenderingCanvas(roomId, 1);
+
+        if(!roomCanvas) return null;
+
+        return roomCanvas.geometry;
+    }
+
+    public updateRoomObjectFloorLocation(roomId: number, objectId: number, location: IVector3D, direction: IVector3D, target: IVector3D, animationTime: number): void {
+        if(isNaN(animationTime) || animationTime < 0 || animationTime > 2000) {
+            animationTime = MovingObjectLogic.DEFAULT_UPDATE_INTERVAL
+        }
+
+        let roomObject = this.getRoomObjectFloor(roomId, objectId);
+
+        if (!roomObject) return;
+
+        roomObject.processUpdateMessage(new ObjectMoveUpdateMessage(location, target, direction, target != null, animationTime));
     }
 
     public useRoomObject(objectId: number, category: number): boolean
