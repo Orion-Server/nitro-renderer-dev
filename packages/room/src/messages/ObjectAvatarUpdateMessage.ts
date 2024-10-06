@@ -11,7 +11,6 @@ export class ObjectAvatarUpdateMessage extends ObjectMoveUpdateMessage
     {
         super(location, targetLocation, direction, false, animationTime, skipUpdatePosition);
 
-        console.log(this.animationTime, this.skipUpdatePosition);
         this._headDirection = headDirection;
         this._canStandUp = canStandUp;
         this._baseY = baseY;

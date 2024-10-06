@@ -10,11 +10,13 @@ export class Triggerable
     private _intParams: number[];
     private _stuffTypeId: number;
     private _stuffTypeSelectionCode: number;
+    private _advancedParams: number[];
 
     constructor(wrapper: IMessageDataWrapper)
     {
         this._stuffIds = [];
         this._intParams = [];
+        this._advancedParams = [];
         this._stuffTypeSelectionEnabled = wrapper.readBoolean();
         this._furniLimit = wrapper.readInt();
 
@@ -41,6 +43,15 @@ export class Triggerable
         }
 
         this._stuffTypeSelectionCode = wrapper.readInt();
+
+        count = wrapper.readInt();
+
+        while(count > 0)
+        {
+            this._advancedParams.push(wrapper.readInt());
+
+            count--;
+        }
     }
 
     public getBoolean(index: number): boolean
@@ -86,6 +97,11 @@ export class Triggerable
     public get intData(): number[]
     {
         return this._intParams;
+    }
+
+    public get advancedParams(): number[]
+    {
+        return this._advancedParams;
     }
 
     public get code(): number
