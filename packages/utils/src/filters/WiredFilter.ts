@@ -58,21 +58,43 @@ export class WiredFilter extends Filter
             out vec4 finalColor;
 
             uniform sampler2D uTexture;
-            uniform vec3 uLineColor;
-            uniform vec3 uColor;
+            uniform vec3 lineColor;
+            uniform vec3 color;
+
+            vec3 overlayColor = vec3(0.6745, 0.7725, 0.7725);
+            float overlayOpacity = 0.8;
 
             void main(void) {
                 vec4 currentColor = texture(uTexture, vTextureCoord);
-                vec3 colorLine = uLineColor * currentColor.a;
-                vec3 colorOverlay = uColor * currentColor.a;
 
-                if(currentColor.r == 0.0 && currentColor.g == 0.0 && currentColor.b == 0.0 && currentColor.a > 0.0) {
-                    finalColor = vec4(colorLine.r, colorLine.g, colorLine.b, currentColor.a);
-                } else if(currentColor.a > 0.0) {
-                    finalColor = vec4(colorOverlay.r, colorOverlay.g, colorOverlay.b, currentColor.a);
+                if (currentColor.a > 0.0) {
+                    vec3 blendedColor = mix(currentColor.rgb, overlayColor, overlayOpacity);
+                    finalColor = vec4(blendedColor, currentColor.a); 
+                } else {
+                    discard;
                 }
             }
             `,
+            // fragment: `
+            // in vec2 vTextureCoord;
+            // out vec4 finalColor;
+
+            // uniform sampler2D uTexture;
+            // uniform vec3 uLineColor;
+            // uniform vec3 uColor;
+
+            // void main(void) {
+            //     vec4 currentColor = texture(uTexture, vTextureCoord);
+            //     vec3 colorLine = uLineColor * currentColor.a;
+            //     vec3 colorOverlay = uColor * currentColor.a;
+
+            //     if(currentColor.r == 0.0 && currentColor.g == 0.0 && currentColor.b == 0.0 && currentColor.a > 0.0) {
+            //         finalColor = vec4(colorLine.r, colorLine.g, colorLine.b, currentColor.a);
+            //     } else if(currentColor.a > 0.0) {
+            //         finalColor = vec4(colorOverlay.r, colorOverlay.g, colorOverlay.b, currentColor.a);
+            //     }
+            // }
+            // `,
             name: 'wired-filter',
         });
 
