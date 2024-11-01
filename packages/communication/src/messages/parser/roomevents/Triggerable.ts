@@ -10,13 +10,15 @@ export class Triggerable
     private _intParams: number[];
     private _stuffTypeId: number;
     private _stuffTypeSelectionCode: number;
-    private _advancedParams: number[];
+    private _advancedData: number[];
+    private _advancedOptions: number[][];
 
     constructor(wrapper: IMessageDataWrapper)
     {
         this._stuffIds = [];
         this._intParams = [];
-        this._advancedParams = [];
+        this._advancedData = [];
+        this._advancedOptions = [];
         this._stuffTypeSelectionEnabled = wrapper.readBoolean();
         this._furniLimit = wrapper.readInt();
 
@@ -46,9 +48,26 @@ export class Triggerable
 
         count = wrapper.readInt();
 
+        while(count > 0) {
+            const advancedParamsCount = wrapper.readInt();
+
+            let advancedParams: number[] = [];
+
+            for(let i = 0; i < advancedParamsCount; i++)
+            {
+                advancedParams.push(wrapper.readInt());
+            }
+
+            this._advancedOptions.push(advancedParams);
+
+            count--;
+        }
+
+        count = wrapper.readInt();
+
         while(count > 0)
         {
-            this._advancedParams.push(wrapper.readInt());
+            this._advancedData.push(wrapper.readInt());
 
             count--;
         }
@@ -99,9 +118,14 @@ export class Triggerable
         return this._intParams;
     }
 
-    public get advancedParams(): number[]
+    public get advancedData(): number[]
     {
-        return this._advancedParams;
+        return this._advancedData;
+    }
+
+    public get advancedOptions(): number[][]
+    {
+        return this._advancedOptions;
     }
 
     public get code(): number
