@@ -1,5 +1,6 @@
 export * from './AddonDefinition';
 export * from './ConditionDefinition';
+export * from './SelectorDefinition';
 export * from './TriggerDefinition';
 export * from './Triggerable';
 export * from './WiredActionDefinition';
