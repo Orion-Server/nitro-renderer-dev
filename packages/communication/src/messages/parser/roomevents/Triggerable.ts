@@ -12,6 +12,7 @@ export class Triggerable
     private _stuffTypeSelectionCode: number;
     private _advancedData: number[];
     private _advancedOptions: number[][];
+    private _openAdvancedOptions: boolean;
 
     constructor(wrapper: IMessageDataWrapper)
     {
@@ -71,6 +72,8 @@ export class Triggerable
 
             count--;
         }
+
+        this._openAdvancedOptions = wrapper.readBoolean();
     }
 
     public getBoolean(index: number): boolean
@@ -126,6 +129,11 @@ export class Triggerable
     public get advancedOptions(): number[][]
     {
         return this._advancedOptions;
+    }
+
+    public get openAdvancedOptions(): boolean
+    {
+        return this._openAdvancedOptions;
     }
 
     public get code(): number
