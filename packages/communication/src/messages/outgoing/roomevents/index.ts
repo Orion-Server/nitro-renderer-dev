@@ -4,4 +4,5 @@ export * from './RoomMuteComposer';
 export * from './UpdateActionMessageComposer';
 export * from './UpdateAddonMessageComposer';
 export * from './UpdateConditionMessageComposer';
+export * from './UpdateSelectorMessageComposer';
 export * from './UpdateTriggerMessageComposer';
