@@ -79,7 +79,7 @@ export class BadgeImageManager
             if(this._readyToGenerateGroupBadges) this.loadGroupBadge(badgeName);
         }
 
-        return this.getBadgePlaceholder();
+        return null;
     }
 
     private getBadgePlaceholder(): Texture
@@ -116,7 +116,7 @@ export class BadgeImageManager
             const partType = partCode[0];
             const partId = parseInt(partCode.slice(1, shortMethod ? 3 : 4));
             const partColor = parseInt(partCode.slice(shortMethod ? 3 : 4, shortMethod ? 5 : 6));
-            const partPosition = partCode.length < 6 ? 0 : parseInt(partCode.slice(shortMethod ? 5 : 6, shortMethod ? 6 : 7)); // sometimes position is ommitted 
+            const partPosition = partCode.length < 6 ? 0 : parseInt(partCode.slice(shortMethod ? 5 : 6, shortMethod ? 6 : 7)); // sometimes position is ommitted
             const part = new GroupBadgePart(partType, partId, partColor, partPosition);
 
             groupBadge.parts.push(part);
@@ -156,7 +156,9 @@ export class BadgeImageManager
 
                     sprite.position.set(x, y);
 
-                    if(isFirst) sprite.tint = parseInt(this._groupPartColors.get(part.color), 16);
+                    const color = parseInt(this._groupPartColors.get(part.color), 16)
+
+                    if(isFirst) sprite.tint = isNaN(color) ? 0xFFFFFF : color;
 
                     isFirst = false;
 

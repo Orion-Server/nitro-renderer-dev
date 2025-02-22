@@ -4,6 +4,7 @@ export class IncomingHeader
     public static AREA_HIDE = 6001;
     public static VISIBLE_ROOM_FLOOR_ITEMS = 6002;
     public static WIRED_MOVEMENTS = 360;
+    public static OBJECT_REMOVE_MULTIPLE = 1464;
 
     // Original packets
     public static ACHIEVEMENT_LIST = 305;
